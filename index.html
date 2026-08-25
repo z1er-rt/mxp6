@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر النخبة - تسوق بذكاء</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <!-- Discount Banner -->
+    <div class="discount-banner" id="discountBanner">
+        🎉 عرض خاص: خصم 20% على جميع المنتجات! استخدم كود: SAVE20
+    </div>
+
+    <header>
+        <div class="header-content">
+            <div class="logo-container">
+                <div>
+                    <div class="logo">🛍️ متجر النخبة</div>
+                    <div class="logo-subtitle">تسوق بذكاء واحترافية</div>
+                </div>
+            </div>
+            <nav>
+                <a href="#" class="nav-link active" data-page="home">🏠 الرئيسية</a>
+                <a href="#" class="nav-link" data-page="products">📦 المنتجات</a>
+                <a href="#" class="nav-link" data-page="cart">🛒 السلة</a>
+                <a href="#" class="nav-link" data-page="contact">📞 التواصل</a>
+            </nav>
+            <div class="header-actions">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="ابحث عن منتج..." onkeyup="searchProducts()">
+                </div>
+                <div class="cart-icon" onclick="showPage('cart')">
+                    🛒
+                    <span class="cart-count" id="cartCount">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- الصفحة الرئيسية -->
+        <div class="page active" id="home">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1>اكتشف عالماً من <span class="highlight">التميز</span></h1>
+                    <p>منتجات عالية الجودة بأسعار تنافسية وخدمة توصيل سريعة</p>
+                    <button class="btn" onclick="showPage('products')">ابدأ التسوق الآن 🚀</button>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">500+</div>
+                            <div class="stat-label">منتج متوفر</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">10K+</div>
+                            <div class="stat-label">عميل سعيد</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">24/7</div>
+                            <div class="stat-label">دعم فني</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة المنتجات -->
+        <div class="page" id="products">
+            <div class="hero" style="padding: 40px;">
+                <h1>تصفح <span class="highlight">منتجاتنا</span></h1>
+                <p>اختر من بين مجموعة واسعة من المنتجات المميزة</p>
+            </div>
+            
+            <div class="category-filter">
+                <button class="category-btn active" onclick="filterCategory('all', this)">الكل</button>
+                <button class="category-btn" onclick="filterCategory('electronics', this)">إلكترونيات</button>
+                <button class="category-btn" onclick="filterCategory('fashion', this)">أزياء</button>
+                <button class="category-btn" onclick="filterCategory('home', this)">منزل</button>
+                <button class="category-btn" onclick="filterCategory('sports', this)">رياضة</button>
+            </div>
+
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+
+        <!-- صفحة السلة -->
+        <div class="page" id="cart">
+            <div class="hero" style="padding: 40px;">
+                <h1>سلة <span class="highlight">التسوق</span></h1>
+                <p>راجع مشترياتك قبل إتمام الطلب</p>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            
+            <div class="checkout-form" id="checkoutForm" style="display: none;">
+                <h2>🎁 إتمام الطلب</h2>
+                <div id="successMessage" class="success-message"></div>
+                <form onsubmit="submitOrder(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الاسم الأول *</label>
+                            <input type="text" required placeholder="محمد">
+                        </div>
+                        <div class="form-group">
+                            <label>الاسم الأخير *</label>
+                            <input type="text" required placeholder="أحمد">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>رقم الهاتف *</label>
+                            <input type="tel" required placeholder="05xxxxxxxx" pattern="[0-9]{10}">
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني *</label>
+                            <input type="email" required placeholder="example@email.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>المدينة *</label>
+                        <select required>
+                            <option value="">اختر المدينة</option>
+                            <option>الرياض</option>
+                            <option>جدة</option>
+                            <option>الدمام</option>
+                            <option>مكة المكرمة</option>
+                            <option>المدينة المنورة</option>
+                            <option>الخبر</option>
+                            <option>الطائف</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>العنوان بالتفصيل *</label>
+                        <textarea required rows="3" placeholder="الحي، الشارع، رقم المبنى"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>طريقة الدفع *</label>
+                        <div class="payment-methods">
+                            <div class="payment-method" onclick="selectPayment(this, 'cod')">
+                                <div class="payment-icon">💵</div>
+                                <div class="payment-name">الدفع عند الاستلام</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment(this, 'card')">
+                                <div class="payment-icon">💳</div>
+                                <div class="payment-name">بطاقة ائتمان</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment(this, 'mada')">
+                                <div class="payment-icon">💰</div>
+                                <div class="payment-name">مدى</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment(this, 'stc')">
+                                <div class="payment-icon">📱</div>
+                                <div class="payment-name">STC Pay</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment(this, 'transfer')">
+                                <div class="payment-icon">🏦</div>
+                                <div class="payment-name">تحويل بنكي</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment(this, 'apple')">
+                                <div class="payment-icon">🍎</div>
+                                <div class="payment-name">Apple Pay</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ملاحظات إضافية</label>
+                        <textarea rows="3" placeholder="أي ملاحظات أو طلبات خاصة"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn" style="width: 100%; padding: 20px; font-size: 20px;">
+                        تأكيد الطلب وإرساله 🎉
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- صفحة التواصل -->
+        <div class="page" id="contact">
+            <div class="hero" style="padding: 40px;">
+                <h1>تواصل <span class="highlight">معنا</span></h1>
+                <p>نحن هنا لمساعدتك في أي وقت</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h2>📍 معلومات التواصل</h2>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div class="contact-details">
+                            <strong>الهاتف</strong>
+                            <p>+966 50 123 4567<br>متاح 24/7</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">✉️</div>
+                        <div class="contact-details">
+                            <strong>البريد الإلكتروني</strong>
+                            <p>support@elitestore.com<br>نرد خلال 24 ساعة</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div class="contact-details">
+                            <strong>العنوان</strong>
+                            <p>شارع الملك فهد، الرياض<br>المملكة العربية السعودية</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">⏰</div>
+                        <div class="contact-details">
+                            <strong>ساعات العمل</strong>
+                            <p>السبت - الخميس: 9 صباحاً - 10 مساءً<br>الجمعة: 2 ظهراً - 10 مساءً</p>
+                        </div>
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px;">تابعنا على</h3>
+                    <div class="social-links">
+                        <a href="#" class="social-link">📘</a>
+                        <a href="#" class="social-link">📷</a>
+                        <a href="#" class="social-link">🐦</a>
+                        <a href="#" class="social-link">💼</a>
+                        <a href="#" class="social-link">📱</a>
+                    </div>
+                </div>
+
+                <div class="checkout-form">
+                    <h2>✉️ أرسل رسالة</h2>
+                    <div id="contactSuccess" class="success-message"></div>
+                    <form onsubmit="submitContact(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الاسم *</label>
+                                <input type="text" required placeholder="اسمك الكامل">
+                            </div>
+                            <div class="form-group">
+                                <label>رقم الهاتف</label>
+                                <input type="tel" placeholder="05xxxxxxxx">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>البريد الإلكتروني *</label>
+                            <input type="email" required placeholder="example@email.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label>الموضوع *</label>
+                            <select required>
+                                <option value="">اختر الموضوع</option>
+                                <option>استفسار عن منتج</option>
+                                <option>شكوى أو مشكلة</option>
+                                <option>استفسار عن الطلب</option>
+                                <option>اقتراح</option>
+                                <option>أخرى</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>الرسالة *</label>
+                            <textarea required rows="6" placeholder="اكتب رسالتك هنا بالتفصيل..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn" style="width: 100%;">
+                            إرسال الرسالة 📨
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick View Modal -->
+    <div class="modal" id="quickViewModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script src="assets/js/products.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
