@@ -1250,11 +1250,11 @@
             </div>
             
             <div class="category-filter">
-                <button class="category-btn active" onclick="filterCategory('all')">الكل</button>
-                <button class="category-btn" onclick="filterCategory('electronics')">إلكترونيات</button>
-                <button class="category-btn" onclick="filterCategory('fashion')">أزياء</button>
-                <button class="category-btn" onclick="filterCategory('home')">منزل</button>
-                <button class="category-btn" onclick="filterCategory('sports')">رياضة</button>
+                <button class="category-btn active" onclick="filterCategory('all', this)">الكل</button>
+                <button class="category-btn" onclick="filterCategory('electronics', this)">إلكترونيات</button>
+                <button class="category-btn" onclick="filterCategory('fashion', this)">أزياء</button>
+                <button class="category-btn" onclick="filterCategory('home', this)">منزل</button>
+                <button class="category-btn" onclick="filterCategory('sports', this)">رياضة</button>
             </div>
 
             <div class="products-grid" id="productsGrid"></div>
@@ -1614,24 +1614,124 @@
         let cart = [];
         let selectedPayment = '';
         let currentCategory = 'all';
+        let appliedDiscountRate = 0;
+
+        const validCategories = new Set(['all', 'electronics', 'fashion', 'home', 'sports']);
+        const validPayments = new Set(['cod', 'card', 'mada', 'stc', 'transfer', 'apple']);
+
+        function getRequiredElement(id) {
+            const element = document.getElementById(id);
+            if (!element) {
+                throw new Error(`Required element #${id} was not found`);
+            }
+            return element;
+        }
+
+        function getProduct(productId) {
+            const product = products.find(item => item.id === productId);
+            if (!product) {
+                throw new RangeError(`Unknown product id: ${productId}`);
+            }
+            return product;
+        }
+
+        function getCartItem(productId) {
+            const item = cart.find(product => product.id === productId);
+            if (!item) {
+                throw new RangeError(`Product ${productId} is not in the cart`);
+            }
+            return item;
+        }
+
+        function normalizeError(error) {
+            return error instanceof Error ? error : new Error(String(error));
+        }
+
+        function reportActionError(action, error) {
+            const normalizedError = normalizeError(error);
+            console.error(`Failed to ${action}`, normalizedError);
+            showToast('تعذر إكمال العملية. حاول مرة أخرى.', 'error');
+            return normalizedError;
+        }
+
+        function runAction(action, callback) {
+            try {
+                return callback();
+            } catch (error) {
+                reportActionError(action, error);
+                return false;
+            }
+        }
 
         // عرض المنتجات
         function displayProducts(filter = 'all') {
-            const grid = document.getElementById('productsGrid');
+            if (!validCategories.has(filter)) {
+                throw new RangeError(`Unknown product category: ${filter}`);
+            }
+
+            const grid = getRequiredElement('productsGrid');
             let filteredProducts = products;
             
             if (filter !== 'all') {
                 filteredProducts = products.filter(p => p.category === filter);
             }
             
-            grid.innerHTML = filteredProducts.map(product => {
-                const stars = '⭐'.repeat(product.rating);
-                const badgeHTML = product.badge ? 
-                    `<div class="product-badge ${product.badge === 'جديد' ? 'new' : 'sale'}">${product.badge}</div>` : '';
-                const oldPriceHTML = product.oldPrice ? 
-                    `<div class="price-old">${product.oldPrice} ريال</div>` : '';
-                
-                return `
+            grid.innerHTML = filteredProducts.map(product => createProductCard(product)).join('');
+        }
+
+        // تصفية حسب الفئة
+        function filterCategory(category, selectedButton) {
+            return runAction('filter products', () => {
+                if (!validCategories.has(category)) {
+                    throw new RangeError(`Unknown product category: ${category}`);
+                }
+                if (!(selectedButton instanceof Element)) {
+                    throw new TypeError('A category button is required');
+                }
+
+                currentCategory = category;
+                displayProducts(category);
+
+                document.querySelectorAll('.category-btn').forEach(button => {
+                    button.classList.remove('active');
+                });
+                selectedButton.classList.add('active');
+                return true;
+            });
+        }
+
+        // البحث عن المنتجات
+        function searchProducts() {
+            return runAction('search products', () => {
+                const searchInput = getRequiredElement('searchInput');
+                const searchTerm = searchInput.value.trim().toLowerCase();
+                const filteredProducts = products.filter(product => {
+                    const matchesSearch =
+                        product.name.toLowerCase().includes(searchTerm) ||
+                        product.description.toLowerCase().includes(searchTerm);
+                    const matchesCategory =
+                        currentCategory === 'all' || product.category === currentCategory;
+                    return matchesSearch && matchesCategory;
+                });
+
+                const grid = getRequiredElement('productsGrid');
+                grid.innerHTML = filteredProducts.length === 0
+                    ? '<div class="empty-cart"><h2>لا توجد منتجات مطابقة</h2></div>'
+                    : filteredProducts.map(product => createProductCard(product)).join('');
+                return true;
+            });
+        }
+
+        function createProductCard(product) {
+            const stars = '⭐'.repeat(product.rating);
+            const badgeHTML = product.badge
+                ? `<div class="product-badge ${product.badge === 'جديد' ? 'new' : 'sale'}">${product.badge}</div>`
+                : '';
+            const oldPriceHTML = product.oldPrice
+                ? `<div class="price-old">${product.oldPrice} ريال</div>`
+                : '';
+
+            return `
                 <div class="product-card" data-category="${product.category}">
                     <button class="wishlist-btn" onclick="toggleWishlist(this, ${product.id})">🤍</button>
                     ${badgeHTML}
@@ -1652,91 +1752,38 @@
                         </button>
                     </div>
                 </div>
-            `}).join('');
-        }
-
-        // تصفية حسب الفئة
-        function filterCategory(category) {
-            currentCategory = category;
-            displayProducts(category);
-            
-            document.querySelectorAll('.category-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            event.target.classList.add('active');
-        }
-
-        // البحث عن المنتجات
-        function searchProducts() {
-            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-            const grid = document.getElementById('productsGrid');
-            
-            let filteredProducts = products.filter(p => 
-                p.name.toLowerCase().includes(searchTerm) || 
-                p.description.toLowerCase().includes(searchTerm)
-            );
-            
-            if (currentCategory !== 'all') {
-                filteredProducts = filteredProducts.filter(p => p.category === currentCategory);
-            }
-            
-            grid.innerHTML = filteredProducts.map(product => {
-                const stars = '⭐'.repeat(product.rating);
-                const badgeHTML = product.badge ? 
-                    `<div class="product-badge ${product.badge === 'جديد' ? 'new' : 'sale'}">${product.badge}</div>` : '';
-                const oldPriceHTML = product.oldPrice ? 
-                    `<div class="price-old">${product.oldPrice} ريال</div>` : '';
-                
-                return `
-                <div class="product-card">
-                    <button class="wishlist-btn" onclick="toggleWishlist(this, ${product.id})">🤍</button>
-                    ${badgeHTML}
-                    <div class="product-image" onclick="quickView(${product.id})">${product.emoji}</div>
-                    <div class="product-title">${product.name}</div>
-                    <div class="product-rating">
-                        <span class="stars">${stars}</span>
-                        <span class="rating-count">(${product.reviews} تقييم)</span>
-                    </div>
-                    <div class="product-description">${product.description}</div>
-                    <div class="product-footer">
-                        <div class="product-price">
-                            <div class="price-current">${product.price} ريال</div>
-                            ${oldPriceHTML}
-                        </div>
-                        <button class="add-to-cart" onclick="addToCart(${product.id})">
-                            أضف 🛒
-                        </button>
-                    </div>
-                </div>
-            `}).join('');
+            `;
         }
 
         // إضافة للسلة
         function addToCart(productId) {
-            const product = products.find(p => p.id === productId);
-            const existingItem = cart.find(item => item.id === productId);
-            
-            if (existingItem) {
-                existingItem.quantity++;
-            } else {
-                cart.push({ ...product, quantity: 1 });
-            }
-            
-            updateCart();
-            showToast('✅ تم إضافة المنتج للسلة بنجاح');
+            return runAction('add a product to the cart', () => {
+                const product = getProduct(productId);
+                const existingItem = cart.find(item => item.id === productId);
+
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    cart.push({ ...product, quantity: 1 });
+                }
+
+                updateCart();
+                showToast('تم إضافة المنتج للسلة بنجاح');
+                return true;
+            });
         }
 
         // تحديث السلة
         function updateCart() {
             const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-            document.getElementById('cartCount').textContent = totalItems;
+            getRequiredElement('cartCount').textContent = totalItems;
             displayCart();
         }
 
         // عرض السلة
         function displayCart() {
-            const container = document.getElementById('cartItems');
-            const checkoutForm = document.getElementById('checkoutForm');
+            const container = getRequiredElement('cartItems');
+            const checkoutForm = getRequiredElement('checkoutForm');
             
             if (cart.length === 0) {
                 container.innerHTML = `
@@ -1755,7 +1802,7 @@
 
             const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
             const shipping = subtotal > 200 ? 0 : 30;
-            const discount = 0; // يمكن تطبيق الكوبون لاحقاً
+            const discount = Math.round(subtotal * appliedDiscountRate);
             const total = subtotal + shipping - discount;
             
             container.innerHTML = `
@@ -1807,4 +1854,245 @@
                         <span class="summary-label">المجموع الكلي:</span>
                         <span class="summary-value total-price">${total} ريال</span>
                     </div>
-                    ${subtotal < 200 ? '<p style="text-align: center; margin-top: 15px; opacity: 0.9;">💡 أضف 
+                    ${subtotal < 200 ? `<p style="text-align: center; margin-top: 15px; opacity: 0.9;">💡 أضف ${200 - subtotal} ريال لتحصل على شحن مجاني</p>` : ''}
+                </div>
+            `;
+            checkoutForm.style.display = 'block';
+        }
+
+        function increaseQuantity(productId) {
+            return runAction('increase a cart quantity', () => {
+                getCartItem(productId).quantity++;
+                updateCart();
+                return true;
+            });
+        }
+
+        function decreaseQuantity(productId) {
+            return runAction('decrease a cart quantity', () => {
+                const item = getCartItem(productId);
+                if (item.quantity === 1) {
+                    cart = cart.filter(product => product.id !== productId);
+                } else {
+                    item.quantity--;
+                }
+                updateCart();
+                return true;
+            });
+        }
+
+        function removeFromCart(productId) {
+            return runAction('remove a product from the cart', () => {
+                getCartItem(productId);
+                cart = cart.filter(product => product.id !== productId);
+                updateCart();
+                showToast('تم حذف المنتج من السلة');
+                return true;
+            });
+        }
+
+        function clearCart() {
+            return runAction('clear the cart', () => {
+                cart = [];
+                selectedPayment = '';
+                appliedDiscountRate = 0;
+                updateCart();
+                showToast('تم مسح السلة');
+                return true;
+            });
+        }
+
+        function applyPromo() {
+            return runAction('apply a promo code', () => {
+                const promoInput = getRequiredElement('promoInput');
+                const code = promoInput.value.trim().toUpperCase();
+
+                if (code === 'SAVE20') {
+                    appliedDiscountRate = 0.2;
+                    updateCart();
+                    showToast('تم تطبيق خصم 20%');
+                    return true;
+                }
+
+                appliedDiscountRate = 0;
+                updateCart();
+                showToast(code ? 'كود الخصم غير صالح' : 'أدخل كود الخصم أولاً', 'warning');
+                return false;
+            });
+        }
+
+        function showPage(pageId) {
+            return runAction('open a page', () => {
+                const page = getRequiredElement(pageId);
+                if (!page.classList.contains('page')) {
+                    throw new TypeError(`#${pageId} is not an application page`);
+                }
+
+                document.querySelectorAll('.page').forEach(item => item.classList.remove('active'));
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.toggle('active', link.dataset.page === pageId);
+                });
+                page.classList.add('active');
+
+                if (pageId === 'products') {
+                    displayProducts(currentCategory);
+                } else if (pageId === 'cart') {
+                    updateCart();
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return true;
+            });
+        }
+
+        function selectPayment(element, payment) {
+            return runAction('select a payment method', () => {
+                if (!(element instanceof Element)) {
+                    throw new TypeError('A payment method element is required');
+                }
+                if (!validPayments.has(payment)) {
+                    throw new RangeError(`Unknown payment method: ${payment}`);
+                }
+
+                document.querySelectorAll('.payment-method').forEach(method => {
+                    method.classList.remove('selected');
+                });
+                element.classList.add('selected');
+                selectedPayment = payment;
+                return true;
+            });
+        }
+
+        function submitOrder(event) {
+            event.preventDefault();
+            return runAction('submit an order', () => {
+                if (!(event.currentTarget instanceof HTMLFormElement)) {
+                    throw new TypeError('Order submission requires a form');
+                }
+                if (cart.length === 0) {
+                    throw new Error('Cannot submit an empty cart');
+                }
+                if (!selectedPayment) {
+                    showToast('اختر طريقة الدفع', 'warning');
+                    return false;
+                }
+
+                const successMessage = getRequiredElement('successMessage');
+                successMessage.textContent = 'تم استلام طلبك بنجاح! سنتواصل معك قريباً.';
+                successMessage.classList.add('show');
+                event.currentTarget.reset();
+                cart = [];
+                selectedPayment = '';
+                appliedDiscountRate = 0;
+                updateCart();
+                return true;
+            });
+        }
+
+        function submitContact(event) {
+            event.preventDefault();
+            return runAction('submit a contact message', () => {
+                if (!(event.currentTarget instanceof HTMLFormElement)) {
+                    throw new TypeError('Contact submission requires a form');
+                }
+
+                const successMessage = getRequiredElement('contactSuccess');
+                successMessage.textContent = 'تم إرسال رسالتك بنجاح! سنرد عليك قريباً.';
+                successMessage.classList.add('show');
+                event.currentTarget.reset();
+                return true;
+            });
+        }
+
+        function toggleWishlist(button, productId) {
+            return runAction('update the wishlist', () => {
+                if (!(button instanceof HTMLButtonElement)) {
+                    throw new TypeError('A wishlist button is required');
+                }
+                getProduct(productId);
+                button.classList.toggle('active');
+                button.textContent = button.classList.contains('active') ? '❤️' : '🤍';
+                return true;
+            });
+        }
+
+        function quickView(productId) {
+            return runAction('open a product preview', () => {
+                const product = getProduct(productId);
+                const modalContent = getRequiredElement('modalContent');
+                modalContent.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="font-size: 100px; margin-bottom: 20px;">${product.emoji}</div>
+                        <h2 style="font-size: 30px; margin-bottom: 15px;">${product.name}</h2>
+                        <div class="product-rating" style="justify-content: center; margin-bottom: 20px;">
+                            <span class="stars">${'⭐'.repeat(product.rating)}</span>
+                            <span class="rating-count">(${product.reviews} تقييم)</span>
+                        </div>
+                        <p style="color: #666; margin-bottom: 25px;">${product.description}</p>
+                        <div class="price-current" style="font-size: 30px; margin-bottom: 25px;">${product.price} ريال</div>
+                        <button class="btn" onclick="addToCart(${product.id}); closeModal();">أضف للسلة 🛒</button>
+                    </div>
+                `;
+                getRequiredElement('quickViewModal').classList.add('active');
+                return true;
+            });
+        }
+
+        function closeModal() {
+            return runAction('close the product preview', () => {
+                getRequiredElement('quickViewModal').classList.remove('active');
+                return true;
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+
+            const icons = {
+                success: '✅',
+                warning: '⚠️',
+                error: '❌'
+            };
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+            toast.innerHTML = `<span class="toast-icon">${icons[type] || icons.success}</span><span>${message}</span>`;
+            document.body.appendChild(toast);
+            window.setTimeout(() => toast.remove(), 3000);
+        }
+
+        window.addEventListener('error', event => {
+            reportActionError('handle an unexpected application error', event.error || event.message);
+        });
+
+        window.addEventListener('unhandledrejection', event => {
+            reportActionError('handle an asynchronous application error', event.reason);
+            event.preventDefault();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            runAction('initialize the store', () => {
+                displayProducts();
+                updateCart();
+
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', event => {
+                        event.preventDefault();
+                        showPage(link.dataset.page);
+                    });
+                });
+
+                getRequiredElement('quickViewModal').addEventListener('click', event => {
+                    if (event.target.id === 'quickViewModal') {
+                        closeModal();
+                    }
+                });
+                return true;
+            });
+        });
+    </script>
+</body>
+</html>
