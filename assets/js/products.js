@@ -1,0 +1,147 @@
+// بيانات المنتجات — المصدر الوحيد للحقيقة
+const products = [
+    {
+        id: 1,
+        name: 'آيفون 15 برو ماكس',
+        price: 5499,
+        oldPrice: 6299,
+        description: 'أحدث إصدار من آيفون بشريحة A17 Pro وكاميرا 48 ميجابكسل',
+        emoji: '📱',
+        category: 'electronics',
+        rating: 5,
+        reviews: 234,
+        badge: 'جديد'
+    },
+    {
+        id: 2,
+        name: 'ساعة أبل الترا 2',
+        price: 3299,
+        oldPrice: 3799,
+        description: 'ساعة ذكية متطورة مع GPS وشاشة Retina دائمة',
+        emoji: '⌚',
+        category: 'electronics',
+        rating: 5,
+        reviews: 189,
+        badge: 'خصم'
+    },
+    {
+        id: 3,
+        name: 'إيربودز برو 2',
+        price: 999,
+        oldPrice: 1199,
+        description: 'سماعات لاسلكية مع إلغاء ضوضاء نشط',
+        emoji: '🎧',
+        category: 'electronics',
+        rating: 5,
+        reviews: 456,
+        badge: 'خصم'
+    },
+    {
+        id: 4,
+        name: 'ماك بوك برو 16',
+        price: 10999,
+        oldPrice: 12499,
+        description: 'لابتوب احترافي بمعالج M3 Max وذاكرة 64GB',
+        emoji: '💻',
+        category: 'electronics',
+        rating: 5,
+        reviews: 123,
+        badge: null
+    },
+    {
+        id: 5,
+        name: 'كاميرا سوني A7R V',
+        price: 15999,
+        oldPrice: 17999,
+        description: 'كاميرا ميرورليس احترافية بدقة 61 ميجابكسل',
+        emoji: '📷',
+        category: 'electronics',
+        rating: 5,
+        reviews: 87,
+        badge: null
+    },
+    {
+        id: 6,
+        name: 'آيباد برو 12.9',
+        price: 4799,
+        oldPrice: 5299,
+        description: 'تابلت قوي بشريحة M2 وشاشة Liquid Retina XDR',
+        emoji: '📱',
+        category: 'electronics',
+        rating: 5,
+        reviews: 298,
+        badge: 'خصم'
+    },
+    {
+        id: 7,
+        name: 'تلفزيون سامسونج 65"',
+        price: 6499,
+        oldPrice: 7999,
+        description: 'شاشة ذكية QLED 4K مع تقنية HDR10+',
+        emoji: '📺',
+        category: 'electronics',
+        rating: 4,
+        reviews: 176,
+        badge: 'خصم'
+    },
+    {
+        id: 8,
+        name: 'كيبورد ميكانيكي RGB',
+        price: 549,
+        oldPrice: 699,
+        description: 'لوحة مفاتيح ميكانيكية للألعاب مع إضاءة RGB',
+        emoji: '⌨️',
+        category: 'electronics',
+        rating: 4,
+        reviews: 342,
+        badge: null
+    },
+    {
+        id: 9,
+        name: 'ساعة رولكس',
+        price: 45000,
+        oldPrice: null,
+        description: 'ساعة فاخرة أصلية بتصميم كلاسيكي',
+        emoji: '⌚',
+        category: 'fashion',
+        rating: 5,
+        reviews: 45,
+        badge: 'جديد'
+    },
+    {
+        id: 10,
+        name: 'حذاء نايكي اير',
+        price: 599,
+        oldPrice: 799,
+        description: 'حذاء رياضي مريح بتقنية Air Zoom',
+        emoji: '👟',
+        category: 'sports',
+        rating: 4,
+        reviews: 567,
+        badge: 'خصم'
+    },
+    {
+        id: 11,
+        name: 'نظارة راي بان',
+        price: 899,
+        oldPrice: 1099,
+        description: 'نظارة شمسية أنيقة مع حماية UV',
+        emoji: '🕶️',
+        category: 'fashion',
+        rating: 4,
+        reviews: 234,
+        badge: null
+    },
+    {
+        id: 12,
+        name: 'روبوت مكنسة ذكية',
+        price: 1899,
+        oldPrice: 2299,
+        description: 'مكنسة روبوت ذكية مع تقنية AI للتنظيف الذاتي',
+        emoji: '🤖',
+        category: 'home',
+        rating: 5,
+        reviews: 432,
+        badge: 'خصم'
+    }
+];
